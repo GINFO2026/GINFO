@@ -1,0 +1,85 @@
+Correction TP1 BDD Partie Création de la BDD: 
+
+create table Client(code_cli int primary key, nom_cli varchar(30), pre_cli varchar(30),age_cli int, adresse_cli varchar(30), vil_cli varchar(30), tele_cli varchar(30));
+
+create table commande( num_cmd int primary key, date_cmd date, code_client int, foreign key(code_client) references Client(code_cli) );
+
+drop table commande;
+
+create table commande( num_cmd int primary key, date_cmd date, code_client int, constraint fk1 foreign key(code_client) references Client(code_cli) );
+
+create table Contenu_Commande(num_cmd int ,code_art int, qte_cmd int, constraint pk2 primary key(num_cmd,code_art), constraint fk3 foreign key(num_cmd) references Commande(num_cmd) );
+
+create table Article (code_art int primary key, nom_art varchar(30), prix_art float, qte_stock int);
+
+--lier la table article avec Contenu_commande
+alter table Contenu_Commande
+add constraint fk4 foreign key(code_art) references Article(code_art);
+
+create table ligne_livraison(num_lign_liv int primary key, code_art int, qte_liv int, num_liv int, foreign key(code_art) references Article(code_art));
+
+
+create table livraison(num_liv int primary key,date_liv date, code_four int);
+
+-- lier la table ligne de livraison avec la table livraison
+
+alter table ligne_livraison
+add constraint fk5 foreign key(num_liv) references livraison(num_liv);
+
+create table fournisseur (code_four int primary key, nom_four varchar(30),adr_four varchar(30),tel_four varchar(30));
+
+-- lier livraison avec fournisseur
+
+alter table livraison
+add constraint fk6 foreign key(code_four) references fournisseur (code_four);
+
+create table entreprise (nom_entre varchar(30), tele_entre varchar(30),fax_entre varchar(30), code_four int,
+foreign key(code_four) references fournisseur (code_four));
+
+--Question 1: Ajouter une contrainte sur l'age du client pour qu'il soit positif
+insert into client  values (123, NULL,'Ahmed',15,'hay ahlan','Tanger','0607080900');
+select * from client;
+
+alter table client
+add constraint ch_age check(age_cli>0);
+
+-- Question 2: préciser dans la table client que la colonne Nom ne doit pas accepter des valeurs NULL
+
+alter table client
+alter column nom_cli set NOT NULL;
+
+--Question 3: modifier le type de la colonne nom en varchar(50);
+
+alter table client
+alter column nom_cli type varchar(50);
+
+--Question 4:  préciser Tanger comme ville par défaut des clients
+
+alter table Client
+alter column vil_cli set default 'Tanger';
+
+select * from client;
+
+insert into client(code_cli,nom_cli,pre_cli,age_cli,adresse_cli,tele_cli)  values (123, 'Alami','Ahmed',15,'hay ahlan','0607080900');
+
+
+create table Client_archives(code_cli int primary key, nom_cli varchar(30), pre_cli varchar(30),age_cli int, adresse_cli varchar(30), vil_cli varchar(30), tele_cli varchar(30));
+
+insert into Client_archives values (456, 'Raissouni','Taha',39,'hay mesnana','Tanger', '0607080900');
+
+insert into Client_archives values (466, 'Tahiri','Imane',50,'hay Touta','Tétouan', '0607080900');
+insert into Client_archives values (476, 'Samadi','Ilyas',30,'hay Agdal','Rabat', '0607080900');
+
+
+insert into client
+select * from Client_archives;
+
+--Question 5: préciser que les noms des articles sont uniques ( sans répétition)
+
+insert into article values (144,'PC',6000,15);
+insert into article values (155,'PC',7000,55);
+select * from Article;
+delete from  Article
+
+alter table Article
+add constraint un_nom unique(nom_art);
